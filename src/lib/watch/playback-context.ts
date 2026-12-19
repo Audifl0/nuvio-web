@@ -71,6 +71,25 @@ export function metaEpisodeSlot(
 		: null;
 }
 
+/** What a progress save for this video is keyed by. The meta's own
+ *  season/episode win: per-season episode ids (kitsu:48649:12 is S2E12) parse
+ *  as season 1. */
+export function progressIdentity(
+	type: string,
+	videoId: string,
+	episodes: readonly MetaEpisode[],
+) {
+	const parsed = parseVideoId(type, videoId);
+	const slot = type === "series" ? metaEpisodeSlot(episodes, videoId) : null;
+	return {
+		contentId: parsed.contentId,
+		contentType: type === "series" ? ("series" as const) : ("movie" as const),
+		videoId,
+		season: slot?.season ?? parsed.season ?? null,
+		episode: slot?.episode ?? parsed.episode ?? null,
+	};
+}
+
 /** The server-side progress-key format: `contentId` or `contentId_s{S}e{E}`. */
 export function progressKey(
 	contentId: string,

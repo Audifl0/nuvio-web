@@ -1262,5 +1262,10 @@
 	"auth_target_server": "Dieser Server",
 	"auth_target_change": "Ändern",
 	"auth_credentials_note_backend": "Dein Passwort wird nur einmal zur Anmeldung an {host} übermittelt und hier nie gespeichert.",
-	"auth_credentials_note_server": "Dein Konto liegt auf diesem Server; sein Passwort wird nur als Hash gespeichert."
+	"auth_credentials_note_server": "Dein Konto liegt auf diesem Server; sein Passwort wird nur als Hash gespeichert.",
+	"external_return_saved_title": "Position gespeichert",
+	"external_return_nothing_title": "Nichts zu speichern",
+	"external_return_back_body": "Du kannst zur App zurückkehren.",
+	"external_return_invalid_title": "Link abgelaufen",
+	"external_return_invalid_body": "Dieser Rücklink ist nicht mehr gültig."
 }

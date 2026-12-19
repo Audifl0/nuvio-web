@@ -83,11 +83,61 @@ export function prefersExternal(
 	return isMac(userAgent) && MAC_APPS.has(player);
 }
 
-function appLink(player: App, target: URL): string {
+/**
+ * What a player can be told besides the stream. Only Outplayer uses it: it can
+ * start at a position, and it reports back where the viewer stopped.
+ */
+export interface HandoffOptions {
+	/** Where to start, in seconds. */
+	startSeconds?: number;
+	/** This server's return address (`/api/external-return?r=…`). */
+	returnUrl?: string | null;
+}
+
+/** Whether this player, here, reports where the viewer stopped. */
+export function reportsBack(
+	player: ExternalPlayer,
+	userAgent: string,
+): boolean {
+	return isIos(userAgent) && player === "outplayer";
+}
+
+/**
+ * Outplayer's x-callback form. `x-cancel` fires when the video is closed,
+ * with `position` and `duration` (seconds) appended; `x-success` when it
+ * played to the end. The bare `outplayer://<host>/<path>` form plays but
+ * neither resumes nor reports anything.
+ */
+function outplayerLink(target: URL, options: HandoffOptions): string {
+	const start = Math.floor(options.startSeconds ?? 0);
+	if (!(options.returnUrl || start > 0)) {
+		return target.href.replace(/^https?:\/\//, "outplayer://");
+	}
+	const query = new URLSearchParams({ url: target.href });
+	if (start > 0) {
+		query.set("position", String(start));
+	}
+	if (options.returnUrl) {
+		const back = (state: string) => {
+			const url = new URL(options.returnUrl as string);
+			url.searchParams.set("state", state);
+			return url.href;
+		};
+		query.set("x-success", back("finished"));
+		query.set("x-cancel", back("stopped"));
+	}
+	return `outplayer://x-callback-url/play?${query.toString()}`;
+}
+
+function appLink(
+	player: App,
+	target: URL,
+	options: HandoffOptions = {},
+): string {
 	const encoded = encodeURIComponent(target.href);
 	const links: Record<App, string> = {
 		infuse: `infuse://x-callback-url/play?url=${encoded}`,
-		outplayer: target.href.replace(/^https?:\/\//, "outplayer://"),
+		outplayer: outplayerLink(target, options),
 		vidhub: `open-vidhub://x-callback-url/open?url=${encoded}`,
 		iina: `iina://weblink?url=${encoded}`,
 		vlc: `vlc-x-callback://x-callback-url/stream?url=${encoded}`,
@@ -104,6 +154,7 @@ export function externalPlayerLink(
 	url: string | null | undefined,
 	userAgent: string,
 	player: ExternalPlayer = "browser",
+	options: HandoffOptions = {},
 ): string | null {
 	if (!url) {
 		return null;
@@ -121,7 +172,11 @@ export function externalPlayerLink(
 		return androidIntent(target);
 	}
 	if (isIos(userAgent)) {
-		return appLink(IOS_APPS.has(player) ? (player as App) : "vlc", target);
+		return appLink(
+			IOS_APPS.has(player) ? (player as App) : "vlc",
+			target,
+			options,
+		);
 	}
 	if (isMac(userAgent) && MAC_APPS.has(player)) {
 		return appLink(player as App, target);
@@ -174,10 +229,11 @@ export function externalPlayerHandoff(
 	},
 	userAgent: string,
 	player: ExternalPlayer = "browser",
+	options: HandoffOptions = {},
 ): ExternalHandoff {
 	const direct = stream.url ?? stream.externalUrl ?? null;
 	if (direct) {
-		const deepLink = externalPlayerLink(direct, userAgent, player);
+		const deepLink = externalPlayerLink(direct, userAgent, player, options);
 		return deepLink
 			? { kind: "link", href: deepLink }
 			: { kind: "copy", url: direct };

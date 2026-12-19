@@ -1262,5 +1262,10 @@
 	"auth_target_server": "This server",
 	"auth_target_change": "Change",
 	"auth_credentials_note_backend": "Your password goes to {host} once, to sign you in, and is never stored here.",
-	"auth_credentials_note_server": "Your account lives on this server; its password is only stored as a hash."
+	"auth_credentials_note_server": "Your account lives on this server; its password is only stored as a hash.",
+	"external_return_saved_title": "Position saved",
+	"external_return_nothing_title": "Nothing to save",
+	"external_return_back_body": "You can go back to the app.",
+	"external_return_invalid_title": "Link expired",
+	"external_return_invalid_body": "This return link is no longer valid."
 }

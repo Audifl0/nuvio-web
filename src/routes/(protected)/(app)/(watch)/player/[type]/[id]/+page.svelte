@@ -27,7 +27,9 @@
 	import {
 		externalPlayerHandoff,
 		prefersExternal,
+		reportsBack,
 	} from "#lib/player/external-player.js";
+	import { createExternalReturn } from "#lib/player/external-return.svelte.js";
 	import { createMpvFallback } from "#lib/player/state/mpv-fallback.svelte.js";
 	import { saveUiSettings } from "#lib/settings/settings.remote.js";
 	import { theme } from "#lib/settings/theme.svelte.js";
@@ -50,6 +52,7 @@
 		assemblePlaybackContext,
 		metaEpisodeSlot,
 		parseVideoId,
+		progressIdentity,
 		resumePoint,
 		resumeRowFor,
 		titleProgressFor,
@@ -437,20 +440,12 @@
 
 	// Bound to the video the player mounted for: its last save can land after
 	// a navigation, and must neither go under the new id nor touch the new URL.
+	const identity = () => progressIdentity(type, id, context.episodes);
+
 	function progressReporter() {
 		const path = page.url.pathname;
 		const stream = selection;
-		// The meta's own season/episode win: per-season episode ids
-		// (kitsu:48649:12 is S2E12) parse as season 1.
-		const slot =
-			type === "series" ? metaEpisodeSlot(context.episodes, id) : null;
-		const record = {
-			contentId: parsed.contentId,
-			contentType: type === "series" ? ("series" as const) : ("movie" as const),
-			videoId: id,
-			season: slot?.season ?? parsed.season ?? null,
-			episode: slot?.episode ?? parsed.episode ?? null,
-		};
+		const record = identity();
 		let known = false;
 		return (position: number, duration: number) => {
 			if (page.url.pathname === path) {
@@ -629,6 +624,13 @@
 	// thing a magnet-only stream *can* hand over), or copying the URL on
 	// desktop, where no player registers a scheme. Never nothing while the
 	// copy above promises one.
+	// Outplayer on iOS reports where the viewer stopped: it gets a return address.
+	const externalReturn = createExternalReturn(
+		() =>
+			contextReady &&
+			reportsBack(theme.current.externalPlayer, navigator.userAgent),
+		identity,
+	);
 	const handoff = $derived(
 		browser && active
 			? externalPlayerHandoff(
@@ -640,6 +642,7 @@
 					},
 					navigator.userAgent,
 					theme.current.externalPlayer,
+					{ startSeconds: startTime, returnUrl: externalReturn.url },
 				)
 			: null,
 	);

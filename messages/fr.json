@@ -1262,5 +1262,10 @@
 	"auth_target_server": "Ce serveur",
 	"auth_target_change": "Changer",
 	"auth_credentials_note_backend": "Votre mot de passe est transmis une seule fois à {host} pour vous connecter, et n'est jamais conservé ici.",
-	"auth_credentials_note_server": "Votre compte est hébergé sur ce serveur ; son mot de passe n'y est conservé que sous forme de hash."
+	"auth_credentials_note_server": "Votre compte est hébergé sur ce serveur ; son mot de passe n'y est conservé que sous forme de hash.",
+	"external_return_saved_title": "Position enregistrée",
+	"external_return_nothing_title": "Rien à enregistrer",
+	"external_return_back_body": "Vous pouvez revenir dans l’application.",
+	"external_return_invalid_title": "Lien expiré",
+	"external_return_invalid_body": "Ce lien de retour n’est plus valable."
 }

@@ -6,6 +6,7 @@ import {
 	isIos,
 	magnetLink,
 	prefersExternal,
+	reportsBack,
 } from "./external-player.ts";
 
 const ANDROID =
@@ -212,5 +213,52 @@ describe("externalPlayerHandoff", () => {
 		expect(
 			externalPlayerHandoff({ url: null, infoHash: null }, ANDROID),
 		).toBeNull();
+	});
+});
+
+describe("Outplayer resume and return", () => {
+	const RETURN = "https://nuvio.example/api/external-return?r=sealed";
+
+	it("keeps the bare form when there is nothing to add", () => {
+		expect(
+			externalPlayerLink("https://cdn.example/movie.mkv", IPHONE, "outplayer"),
+		).toBe("outplayer://cdn.example/movie.mkv");
+	});
+
+	it("starts where the viewer left off and reports both endings back", () => {
+		const link = externalPlayerLink(
+			"https://cdn.example/movie.mkv?t=1",
+			IPHONE,
+			"outplayer",
+			{ startSeconds: 754.9, returnUrl: RETURN },
+		) as string;
+		expect(link.startsWith("outplayer://x-callback-url/play?")).toBe(true);
+		const query = new URLSearchParams(link.split("?").slice(1).join("?"));
+		expect(query.get("url")).toBe("https://cdn.example/movie.mkv?t=1");
+		expect(query.get("position")).toBe("754");
+		const cancel = new URL(query.get("x-cancel") as string);
+		expect(cancel.searchParams.get("r")).toBe("sealed");
+		expect(cancel.searchParams.get("state")).toBe("stopped");
+		expect(
+			new URL(query.get("x-success") as string).searchParams.get("state"),
+		).toBe("finished");
+	});
+
+	it("is the only player that reports back, and only on iOS", () => {
+		expect(reportsBack("outplayer", IPHONE)).toBe(true);
+		expect(reportsBack("vlc", IPHONE)).toBe(false);
+		expect(reportsBack("outplayer", ANDROID)).toBe(false);
+		expect(reportsBack("outplayer", MAC)).toBe(false);
+	});
+
+	it("leaves other players' links untouched", () => {
+		expect(
+			externalPlayerLink("https://cdn.example/movie.mkv", IPHONE, "vlc", {
+				startSeconds: 60,
+				returnUrl: RETURN,
+			}),
+		).toBe(
+			"vlc-x-callback://x-callback-url/stream?url=https%3A%2F%2Fcdn.example%2Fmovie.mkv",
+		);
 	});
 });
