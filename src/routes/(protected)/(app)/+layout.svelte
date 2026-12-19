@@ -13,7 +13,6 @@
 	import UsersIcon from "@lucide/svelte/icons/users";
 	import XIcon from "@lucide/svelte/icons/x";
 	import { ACCOUNT_SECTIONS } from "#lib/account/sections.js";
-	import FirstRunNotice from "#lib/components/chrome/first-run-notice.svelte";
 	import HealthBanner from "#lib/components/chrome/health-banner.svelte";
 	import InstallDialog from "#lib/components/chrome/install-dialog.svelte";
 	import { installPrompt } from "#lib/components/chrome/install-prompt.svelte.js";
@@ -228,7 +227,6 @@
   onkeydown={searchShortcut}
 />
 
-<FirstRunNotice />
 
 <a
     href="#main-content"
