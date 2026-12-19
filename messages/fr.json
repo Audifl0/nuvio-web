@@ -996,7 +996,7 @@
 	"settings_dark_style_hint": "S'applique lorsque le mode actif est sombre.",
 	"settings_external_player": "Lecteur externe",
 	"settings_external_player_browser": "Aucun (lire dans le navigateur)",
-	"settings_external_player_hint": "Choisir une source l'ouvre dans cette application au lieu du lecteur intégré, sur les appareils où elle existe : IINA uniquement sur Mac, Outplayer uniquement sur iPhone et iPad, et Android ouvre toujours votre application vidéo par défaut. La progression n'est pas enregistrée en lecture externe.",
+	"settings_external_player_hint": "Choisir une source l'ouvre dans cette application au lieu du lecteur intégré, sur les appareils où elle existe : IINA uniquement sur Mac, Outplayer uniquement sur iPhone et iPad, et Android ouvre toujours votre application vidéo par défaut. La progression n'est pas enregistrée en lecture externe, sauf avec Outplayer, qui indique où vous vous êtes arrêté quand vous fermez la vidéo.",
 	"settings_group_audio_subtitles": "Audio et sous-titres",
 	"settings_group_installed": "Installés",
 	"settings_group_language": "Langue",

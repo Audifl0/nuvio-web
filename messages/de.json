@@ -996,7 +996,7 @@
 	"settings_dark_style_hint": "Gilt, wenn der aktive Modus dunkel ist.",
 	"settings_external_player": "Externer Player",
 	"settings_external_player_browser": "Keiner (im Browser abspielen)",
-	"settings_external_player_hint": "Eine gewählte Quelle öffnet sich in dieser App statt im integrierten Player, auf Geräten, auf denen es die App gibt: IINA nur auf dem Mac, Outplayer nur auf iPhone und iPad, und Android öffnet immer deine Standard-Video-App. Der Fortschritt wird bei externer Wiedergabe nicht gespeichert.",
+	"settings_external_player_hint": "Eine gewählte Quelle öffnet sich in dieser App statt im integrierten Player, auf Geräten, auf denen es die App gibt: IINA nur auf dem Mac, Outplayer nur auf iPhone und iPad, und Android öffnet immer deine Standard-Video-App. Der Fortschritt wird bei externer Wiedergabe nicht gespeichert, außer mit Outplayer, der beim Schließen des Videos meldet, wo du aufgehört hast.",
 	"settings_group_audio_subtitles": "Audio und Untertitel",
 	"settings_group_installed": "Installiert",
 	"settings_group_language": "Sprache",

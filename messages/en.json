@@ -996,7 +996,7 @@
 	"settings_dark_style_hint": "Applies when the effective mode is dark.",
 	"settings_external_player": "External player",
 	"settings_external_player_browser": "None (play in the browser)",
-	"settings_external_player_hint": "Picking a source opens it in this app instead of the built-in player, on devices the app runs on: IINA is Mac only, Outplayer iPhone and iPad only, and Android always opens your default video app. Watch progress isn't saved for external playback.",
+	"settings_external_player_hint": "Picking a source opens it in this app instead of the built-in player, on devices the app runs on: IINA is Mac only, Outplayer iPhone and iPad only, and Android always opens your default video app. Watch progress isn't saved for external playback, except with Outplayer, which reports where you stopped when you close the video.",
 	"settings_group_audio_subtitles": "Audio & subtitles",
 	"settings_group_installed": "Installed",
 	"settings_group_language": "Language",
