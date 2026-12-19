@@ -12,7 +12,7 @@ import {
 } from "./directory.ts";
 import { parseAddonUrl } from "./manifest.ts";
 import type { AddonRegistry } from "./registry.ts";
-import type { Meta, MetaPreview } from "./types.ts";
+import { isHomeCatalog, type Meta, type MetaPreview } from "./types.ts";
 
 // Home shows up to 8 catalogs (16 once the user arranged them): the default
 // feed goes out in one wave, an arranged one in two rather than as one burst.
@@ -91,7 +91,7 @@ export function homeCatalogSlots(
 ): HomeRowSlot[] {
 	const browsable = registry
 		.catalogs()
-		.filter(({ catalog }) => !catalog.extraRequired?.length);
+		.filter(({ catalog }) => isHomeCatalog(catalog));
 	const catalogs = homeCatalogs(
 		browsable.map((ref) => ({
 			ref,

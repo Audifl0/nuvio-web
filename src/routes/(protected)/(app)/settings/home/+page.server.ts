@@ -14,5 +14,8 @@ export const load: PageServerLoad = ({ locals, fetch }) => ({
 		locals.session?.accountKey,
 		locals.profileId ?? 0,
 	),
-	catalogs: listCatalogs().catch(() => []),
+	// Only those that can be home rows, as on Home itself.
+	catalogs: listCatalogs()
+		.then((all) => all.filter((catalog) => catalog.onHome))
+		.catch(() => []),
 });

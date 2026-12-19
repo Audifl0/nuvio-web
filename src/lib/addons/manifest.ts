@@ -38,6 +38,10 @@ function asString(value: unknown): string | undefined {
 	return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
+function asBoolean(value: unknown): boolean | undefined {
+	return typeof value === "boolean" ? value : undefined;
+}
+
 function asStringArray(value: unknown): string[] {
 	return Array.isArray(value)
 		? value.filter((entry): entry is string => typeof entry === "string")
@@ -98,6 +102,7 @@ function normalizeCatalogs(value: unknown): CatalogDef[] {
 			genres: Array.isArray(record.genres)
 				? asStringArray(record.genres)
 				: undefined,
+			showInHome: asBoolean(record.showInHome),
 		});
 	}
 	return out;

@@ -33,6 +33,22 @@ export interface CatalogDef {
 	extraSupported?: string[];
 	extraRequired?: string[];
 	genres?: string[];
+	/** `false`: the addon keeps this catalog off home screens. */
+	showInHome?: boolean;
+}
+
+/**
+ * Whether a catalog can be a home row, by the rule the Nuvio apps use: none
+ * that needs an extra (a genre, a year, a search) to answer, none its addon
+ * keeps off home screens.
+ */
+export function isHomeCatalog(catalog: CatalogDef): boolean {
+	return (
+		!(
+			catalog.extraRequired?.length ||
+			catalog.extra?.some((entry) => entry.isRequired)
+		) && catalog.showInHome !== false
+	);
 }
 
 export interface AddonManifest {

@@ -307,6 +307,7 @@ describe("listCatalogs", () => {
 				name: "Popular",
 				genres: [],
 				extraSupported: [],
+				onHome: true,
 			},
 		]);
 	});
@@ -328,6 +329,7 @@ describe("listCatalogs", () => {
 		const [entry] = await listCatalogs();
 		expect(entry.name).toBe("One");
 		expect(entry.genres).toEqual(["Drama"]);
+		expect(entry.onHome).toBe(true);
 		expect(entry.extraSupported).toEqual(["skip", "search"]);
 	});
 

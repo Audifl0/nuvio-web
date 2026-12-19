@@ -15,7 +15,12 @@ import {
 	type LoadFailure,
 	loadFailure,
 } from "./registry.ts";
-import type { AddonManifest, Meta, MetaPreview } from "./types.ts";
+import {
+	type AddonManifest,
+	isHomeCatalog,
+	type Meta,
+	type MetaPreview,
+} from "./types.ts";
 
 export { requireProfile };
 
@@ -156,6 +161,7 @@ export async function listCatalogs(): Promise<
 		name: string;
 		genres: string[];
 		extraSupported: string[];
+		onHome: boolean;
 	}>
 > {
 	const { registry } = await getRegistry().catch(() => ({
@@ -173,6 +179,7 @@ export async function listCatalogs(): Promise<
 		genres: catalog.genres ?? [],
 		extraSupported:
 			catalog.extraSupported ?? catalog.extra?.map((entry) => entry.name) ?? [],
+		onHome: isHomeCatalog(catalog),
 	}));
 }
 
