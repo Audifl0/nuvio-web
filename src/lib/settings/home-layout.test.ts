@@ -9,6 +9,7 @@ import {
 	orderCatalogs,
 	parseHomeLayout,
 	setHidden,
+	sharedHomeLayout,
 } from "./home-layout.ts";
 
 const cat = (id: string, addonId = "a") => ({ addonId, type: "movie", id });
@@ -118,5 +119,63 @@ describe("catalogTitles", () => {
 				{ title: "Anime", type: "series" },
 			]),
 		).toEqual(["Popular movies", "Popular series", "Anime"]);
+	});
+});
+
+describe("sharedHomeLayout", () => {
+	const item = (
+		addon: string,
+		id: string,
+		order: number,
+		extra: Record<string, unknown> = {},
+	) => ({
+		addon_id: addon,
+		type: "movie",
+		catalog_id: id,
+		order,
+		enabled: true,
+		is_collection: false,
+		...extra,
+	});
+	const catalogs = Array.from({ length: 12 }, (_, i) => ({
+		addonId: i < 10 ? "aio" : "cinemeta",
+		type: "movie",
+		id: `c${i}`,
+	}));
+
+	it("follows the apps' order and hidden rows, and skips collections", () => {
+		const layout = sharedHomeLayout({
+			items: [
+				item("cinemeta", "c10", 0, { enabled: false }),
+				item("aio", "c3", 2),
+				item("aio", "c1", 1),
+				{ is_collection: true, collection_id: "x", order: 3 },
+			],
+		});
+		expect(layout).toEqual({
+			rows: ["cinemeta|movie|c10", "aio|movie|c1", "aio|movie|c3"],
+			hidden_catalogs: ["cinemeta|movie|c10"],
+			shared: true,
+		});
+		const shown = homeCatalogs(catalogs, layout as never).map(catalogKey);
+		expect(shown.slice(0, 2)).toEqual(["aio|movie|c1", "aio|movie|c3"]);
+		expect(shown).not.toContain("cinemeta|movie|c10");
+		// Every enabled row, as the apps show them: no cap at 8 or 16.
+		expect(shown).toHaveLength(11);
+	});
+
+	it("gives nothing for a blob without catalogs", () => {
+		expect(sharedHomeLayout(null)).toBeNull();
+		expect(sharedHomeLayout({ items: [] })).toBeNull();
+		expect(sharedHomeLayout({ rows: ["a|b|c"] })).toBeNull();
+	});
+
+	it("becomes this client's own layout once arranged here", () => {
+		const layout = sharedHomeLayout({ items: [item("aio", "c1", 0)] });
+		const moved = moveCatalog(catalogs, layout as never, "aio|movie|c1", 1);
+		expect(moved.shared).toBeUndefined();
+		expect(
+			setHidden(layout as never, "aio|movie|c1", true).shared,
+		).toBeUndefined();
 	});
 });

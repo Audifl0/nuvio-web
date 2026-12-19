@@ -175,9 +175,42 @@ describe("pullHomeLayout", () => {
 		await pullHomeLayout(failing.nuvio, cache, "u", 1);
 		expect(failing.pull).toHaveBeenCalledTimes(2);
 
+		// No layout of its own: the apps' shared one is asked for too.
 		const empty = homeNuvio([]);
 		await pullHomeLayout(empty.nuvio, cache, undefined, 1);
 		await pullHomeLayout(empty.nuvio, cache, undefined, 1);
-		expect(empty.pull).toHaveBeenCalledTimes(2);
+		expect(empty.pull).toHaveBeenCalledTimes(4);
+	});
+
+	it("falls back to the layout the Nuvio apps share", async () => {
+		const pull = vi.fn((params: { p_platform: string }) =>
+			Promise.resolve(
+				params.p_platform === "home_catalog_shared"
+					? [
+							{
+								settings_json: {
+									items: [
+										{ addon_id: "b", type: "movie", catalog_id: "x", order: 1 },
+										{
+											addon_id: "a",
+											type: "movie",
+											catalog_id: "top",
+											order: 0,
+											enabled: false,
+										},
+									],
+								},
+							},
+						]
+					: [],
+			),
+		);
+		const nuvio = { homeCatalog: { pull } } as unknown as NuvioClient;
+		const layout = await pullHomeLayout(nuvio, new MemoryCache(), "u", 1);
+		expect(layout).toEqual({
+			rows: ["a|movie|top", "b|movie|x"],
+			hidden_catalogs: ["a|movie|top"],
+			shared: true,
+		});
 	});
 });

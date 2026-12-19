@@ -5,8 +5,14 @@ import { forget, readThrough, remember } from "#lib/services/read-through.js";
 import {
 	EMPTY_HOME_LAYOUT,
 	type HomeLayout,
+	isCustomized,
 	parseHomeLayout,
+	sharedHomeLayout,
 } from "./home-layout.ts";
+
+/** Where the Nuvio apps keep the home layout they share. */
+const SHARED_PLATFORM = "home_catalog_shared";
+
 import { PLATFORM, type UiSettings, uiSettingsSchema } from "./ui-settings.ts";
 
 type Blob = Record<string, unknown>;
@@ -140,12 +146,18 @@ export function pullHomeLayout(
 					p_profile_id: profileId,
 					p_platform: PLATFORM,
 				});
-				return {
-					value: rows[0]
-						? parseHomeLayout(rows[0].settings_json)
-						: EMPTY_HOME_LAYOUT,
-					keep: true,
-				};
+				const own = rows[0]
+					? parseHomeLayout(rows[0].settings_json)
+					: EMPTY_HOME_LAYOUT;
+				if (isCustomized(own)) {
+					return { value: own, keep: true };
+				}
+				// Nothing arranged here: the layout the Nuvio apps share.
+				const shared = await nuvio.homeCatalog
+					.pull({ p_profile_id: profileId, p_platform: SHARED_PLATFORM })
+					.then((found) => sharedHomeLayout(found[0]?.settings_json))
+					.catch(() => null);
+				return { value: shared ?? own, keep: true };
 			} catch {
 				return { value: EMPTY_HOME_LAYOUT, keep: false };
 			}

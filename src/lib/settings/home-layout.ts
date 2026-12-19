@@ -27,6 +27,8 @@ export interface CatalogRef {
 export const homeLayoutSchema = v.object({
 	rows: v.fallback(v.array(v.string()), []),
 	hidden_catalogs: v.fallback(v.array(v.string()), []),
+	/** Set on a layout read from the apps' shared one (never saved). */
+	shared: v.optional(v.boolean()),
 });
 
 export type HomeLayout = v.InferOutput<typeof homeLayoutSchema>;
@@ -47,6 +49,48 @@ export function catalogKey(ref: CatalogRef): string {
 /** A stored blob, whatever shape it arrived in, as a layout. */
 export function parseHomeLayout(raw: unknown): HomeLayout {
 	return v.parse(homeLayoutSchema, raw && typeof raw === "object" ? raw : {});
+}
+
+/**
+ * The home layout the Nuvio apps share (platform `home_catalog_shared`): an
+ * `items` list with `addon_id` / `type` / `catalog_id`, an `order` and an
+ * `enabled` flag; collections are skipped. Used when this client has no
+ * layout of its own, so Home shows the rows the phone and TV apps show, in
+ * their order. `null` when there is nothing usable.
+ */
+export function sharedHomeLayout(raw: unknown): HomeLayout | null {
+	const items = (raw as { items?: unknown } | null)?.items;
+	if (!Array.isArray(items)) {
+		return null;
+	}
+	const catalogs = items
+		.filter(
+			(item): item is Record<string, unknown> =>
+				Boolean(item) &&
+				typeof item === "object" &&
+				!item.is_collection &&
+				typeof item.addon_id === "string" &&
+				typeof item.catalog_id === "string" &&
+				typeof item.type === "string",
+		)
+		.map((item, index) => ({
+			key: catalogKey({
+				addonId: item.addon_id as string,
+				type: (item.type as string).trim(),
+				id: item.catalog_id as string,
+			}),
+			order: typeof item.order === "number" ? item.order : index,
+			hidden: item.enabled === false,
+		}))
+		.sort((a, b) => a.order - b.order);
+	if (catalogs.length === 0) {
+		return null;
+	}
+	return {
+		rows: catalogs.map((c) => c.key),
+		hidden_catalogs: catalogs.filter((c) => c.hidden).map((c) => c.key),
+		shared: true,
+	};
 }
 
 export function isCustomized(layout: HomeLayout): boolean {
@@ -78,7 +122,12 @@ export function homeCatalogs<T extends CatalogRef>(
 	layout: HomeLayout,
 ): T[] {
 	const hidden = new Set(layout.hidden_catalogs);
-	const limit = isCustomized(layout) ? ARRANGED_HOME_ROWS : DEFAULT_HOME_ROWS;
+	// The apps' shared layout shows every enabled row, as the apps do.
+	const limit = layout.shared
+		? Number.POSITIVE_INFINITY
+		: isCustomized(layout)
+			? ARRANGED_HOME_ROWS
+			: DEFAULT_HOME_ROWS;
 	return orderCatalogs(catalogs, layout)
 		.filter((catalog) => !hidden.has(catalogKey(catalog)))
 		.slice(0, limit);
@@ -103,7 +152,8 @@ export function moveCatalog(
 	const to = Math.max(0, Math.min(keys.length - 1, from + delta));
 	const [moved] = keys.splice(from, 1);
 	keys.splice(to, 0, moved);
-	return { ...layout, rows: keys };
+	// Arranged here, it becomes this client's own layout.
+	return { rows: keys, hidden_catalogs: layout.hidden_catalogs };
 }
 
 export function setHidden(
@@ -112,7 +162,7 @@ export function setHidden(
 	hidden: boolean,
 ): HomeLayout {
 	const rest = layout.hidden_catalogs.filter((entry) => entry !== key);
-	return { ...layout, hidden_catalogs: hidden ? [...rest, key] : rest };
+	return { rows: layout.rows, hidden_catalogs: hidden ? [...rest, key] : rest };
 }
 
 /**
