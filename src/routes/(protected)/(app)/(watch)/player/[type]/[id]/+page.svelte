@@ -69,7 +69,6 @@
 	import { rememberLastLink, resolveStreams } from "#lib/watch/watch.remote.js";
 	import { EMPTY_PROVIDERS } from "#lib/watch/watch-providers.js";
 	import { watchProviders } from "#lib/watch/watch-providers.remote.js";
-	import WatchProvidersList from "#lib/watch/watch-providers-list.svelte";
 	import { browser } from "$app/env";
 	import { goto, replaceState } from "$app/navigation";
 	import { resolve } from "$app/paths";
@@ -932,12 +931,6 @@
           </Button>
         {/if}
       </div>
-
-      {#if providers.stream.length > 1 || providers.rent.length > 0 || providers.buy.length > 0}
-        <div class="dark mt-2 w-full text-left">
-          <WatchProvidersList {providers} heading={null} />
-        </div>
-      {/if}
     </div>
   {/if}
 

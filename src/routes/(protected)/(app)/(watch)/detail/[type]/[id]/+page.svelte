@@ -56,7 +56,6 @@
 	import { resolveStreams } from "#lib/watch/watch.remote.js";
 	import { EMPTY_PROVIDERS } from "#lib/watch/watch-providers.js";
 	import { watchProviders } from "#lib/watch/watch-providers.remote.js";
-	import WatchProvidersList from "#lib/watch/watch-providers-list.svelte";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -658,10 +657,6 @@
                             : m.watch_detail_more()}
                     </button>
                 </div>
-            {/if}
-
-            {#if providers.stream.length > 0 || providers.rent.length > 0 || providers.buy.length > 0}
-                <WatchProvidersList {providers} />
             {/if}
 
             {#if contentType === "series" && seasons.length > 0}
