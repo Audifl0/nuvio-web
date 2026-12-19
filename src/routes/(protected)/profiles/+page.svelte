@@ -295,7 +295,7 @@
 
 				<Field.Field>
 					<Field.FieldLabel>{m.profiles_avatar()}</Field.FieldLabel>
-					<div class="flex flex-wrap gap-2">
+					<div class="flex max-h-56 flex-wrap gap-2 overflow-y-auto overscroll-contain p-1">
 						{#each data.avatarCatalog ?? [] as avatar (avatar.id)}
 							<button
 								type="button"
@@ -382,7 +382,7 @@
 
 					<Field.Field>
 						<Field.FieldLabel>{m.profiles_avatar()}</Field.FieldLabel>
-						<div class="flex flex-wrap gap-2">
+						<div class="flex max-h-56 flex-wrap gap-2 overflow-y-auto overscroll-contain p-1">
 							{#each data.avatarCatalog ?? [] as avatar (avatar.id)}
 								<button
 									type="button"
