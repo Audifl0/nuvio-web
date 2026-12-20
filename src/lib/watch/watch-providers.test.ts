@@ -79,6 +79,18 @@ describe("pickNode", () => {
 });
 
 describe("shapeProviders", () => {
+	it("drops an offer whose link is not a web address", () => {
+		const shaped = shapeProviders({
+			...reacher,
+			offers: (reacher.offers ?? []).map((offer) => ({
+				...offer,
+				standardWebURL: "javascript:alert(1)",
+			})),
+		});
+		expect(shaped.stream).toHaveLength(0);
+		expect(shaped.buy).toHaveLength(0);
+	});
+
 	it("dedupes by provider and buckets by monetization", () => {
 		const shaped = shapeProviders(reacher);
 		expect(shaped.network).toBe("Amazon Prime Video");

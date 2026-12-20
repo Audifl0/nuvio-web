@@ -184,7 +184,8 @@ export function shapeProviders(node: JwNode | null): WatchProviders {
 		const kind = KIND_BY_MONETIZATION[offer.monetizationType ?? ""];
 		const name = offer.package?.clearName;
 		const url = offer.standardWebURL;
-		if (!(kind && name && url)) {
+		// Rendered as a link: only a web address, never `javascript:` or the like.
+		if (!(kind && name && url && /^https?:\/\//i.test(url))) {
 			continue;
 		}
 		const shaped: WatchOffer = {
