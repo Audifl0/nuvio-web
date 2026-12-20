@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
 	historyForget: vi.fn(),
 	downloadsForget: vi.fn(),
 	homeForget: vi.fn(),
+	linksForget: vi.fn(),
 }));
 vi.mock("./store.svelte.ts", () => ({ sync: { forget: mocks.syncForget } }));
 vi.mock("#lib/search/search-history.svelte.js", () => ({
@@ -13,6 +14,9 @@ vi.mock("#lib/search/search-history.svelte.js", () => ({
 
 vi.mock("#lib/home/home-cache.js", () => ({
 	forgetHomeCaches: mocks.homeForget,
+}));
+vi.mock("#lib/watch/playback.svelte.js", () => ({
+	forgetStreamLinks: mocks.linksForget,
 }));
 vi.mock("#lib/downloads/manager.svelte.js", () => ({
 	downloads: { forget: mocks.downloadsForget },
@@ -28,5 +32,6 @@ describe("forgetLocalData", () => {
 		expect(mocks.historyForget).toHaveBeenCalledTimes(1);
 		expect(mocks.homeForget).toHaveBeenCalledTimes(1);
 		expect(mocks.downloadsForget).toHaveBeenCalledTimes(1);
+		expect(mocks.linksForget).toHaveBeenCalledTimes(1);
 	});
 });

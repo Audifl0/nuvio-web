@@ -165,6 +165,28 @@ function writeCache(
 	}
 }
 
+/**
+ * Drops the remembered and picked streams. They are often debrid links with
+ * a token in them and carry the addon's request headers, and they are not
+ * tied to an account: on sign-out they go with the rest of the device's data.
+ */
+export function forgetStreamLinks(): void {
+	if (!browser) {
+		return;
+	}
+	for (const [storage, key] of [
+		[localStorage, LINK_CACHE_KEY],
+		[localStorage, PICKS_KEY],
+		[sessionStorage, STORAGE_KEY],
+	] as const) {
+		try {
+			storage.removeItem(key);
+		} catch {
+			// storage unavailable : nothing was kept either
+		}
+	}
+}
+
 /** Remember the stream that's currently playing for `videoId`. */
 export function rememberLink(stream: SelectedStream): void {
 	if (!(browser && stream.url)) {

@@ -12,10 +12,12 @@ Object.assign(globalThis, {
 	localStorage: {
 		getItem: (key: string) => store.get(key) ?? null,
 		setItem: (key: string, value: string) => store.set(key, value),
+		removeItem: (key: string) => store.delete(key),
 	},
 });
 
 const {
+	forgetStreamLinks,
 	playbackHandoff,
 	recallLink,
 	recallPick,
@@ -122,5 +124,26 @@ describe("playbackHandoff.select", () => {
 			url: "https://cdn/e2.mp4",
 			bingeGroup: "torrentio|1080p",
 		});
+	});
+});
+
+describe("forgetStreamLinks", () => {
+	it("drops the remembered, picked and selected streams", () => {
+		store.clear();
+		const stream = {
+			videoId: "tt1",
+			url: "https://debrid.example/token/a.mkv",
+		} as Parameters<typeof rememberLink>[0];
+		rememberLink(stream);
+		const key = rememberPick(stream);
+		store.set("nuvio:selected-stream", JSON.stringify(stream));
+		store.set("nuvio:theme", "dark");
+
+		forgetStreamLinks();
+
+		expect(recallLink("tt1", 30)).toBeNull();
+		expect(recallPick("tt1", key, 30)).toBeNull();
+		expect(store.has("nuvio:selected-stream")).toBe(false);
+		expect(store.get("nuvio:theme")).toBe("dark");
 	});
 });
