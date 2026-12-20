@@ -31,6 +31,7 @@
 	import {
 		externalPlayerHandoff,
 		prefersExternal,
+		reportsBack,
 	} from "#lib/player/external-player.js";
 	import { theme } from "#lib/settings/theme.svelte.js";
 	import { cn } from "#lib/utils.js";
@@ -230,7 +231,13 @@
 			window.open(row.externalUrl, "_blank", "noopener");
 			return;
 		}
-		if (prefersExternal(theme.current.externalPlayer, navigator.userAgent)) {
+		// A player that reports back (Outplayer on iOS) goes through the player
+		// page: only there does the handoff carry the return address and the
+		// resume position.
+		if (
+			prefersExternal(theme.current.externalPlayer, navigator.userAgent) &&
+			!reportsBack(theme.current.externalPlayer, navigator.userAgent)
+		) {
 			const handoff = externalPlayerHandoff(
 				row,
 				navigator.userAgent,
