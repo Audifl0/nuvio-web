@@ -263,19 +263,25 @@
    blobs never sync up. Motion off under prefers-reduced-motion. */
 @utility aurora-a {
 	animation: nuvio-aurora-a 28s ease-in-out infinite alternate;
-	@media (prefers-reduced-motion: reduce) {
+	/* Touch screens: every frame of drift re-blurs the glass surfaces above
+	   it, a steady GPU cost on phones for a motion nobody sees in 30 s. */
+	@media (prefers-reduced-motion: reduce), (pointer: coarse) {
 		animation: none;
 	}
 }
 @utility aurora-b {
 	animation: nuvio-aurora-b 34s ease-in-out infinite alternate;
-	@media (prefers-reduced-motion: reduce) {
+	/* Touch screens: every frame of drift re-blurs the glass surfaces above
+	   it, a steady GPU cost on phones for a motion nobody sees in 30 s. */
+	@media (prefers-reduced-motion: reduce), (pointer: coarse) {
 		animation: none;
 	}
 }
 @utility aurora-c {
 	animation: nuvio-aurora-c 40s ease-in-out infinite alternate;
-	@media (prefers-reduced-motion: reduce) {
+	/* Touch screens: every frame of drift re-blurs the glass surfaces above
+	   it, a steady GPU cost on phones for a motion nobody sees in 30 s. */
+	@media (prefers-reduced-motion: reduce), (pointer: coarse) {
 		animation: none;
 	}
 }
