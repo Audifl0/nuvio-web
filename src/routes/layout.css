@@ -245,7 +245,9 @@
 /* Cinematic slow push-in for hero backdrops. */
 @utility animate-hero-zoom {
 	animation: nuvio-hero-zoom 24s ease-out forwards;
-	@media (prefers-reduced-motion: reduce) {
+	/* Touch screens: the hero rotates every 8 s and each slide restarts the
+	   zoom, so it never stops, re-blurring the glass buttons over it. */
+	@media (prefers-reduced-motion: reduce), (pointer: coarse) {
 		animation: none;
 	}
 }
