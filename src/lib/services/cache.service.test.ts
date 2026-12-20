@@ -38,6 +38,32 @@ describe("MemoryCache", () => {
 		expect(await cache.get("a")).toBeUndefined();
 		expect(await cache.get("c")).toBe(4);
 	});
+
+	it("drops the oldest writes past its character budget", async () => {
+		// Each value is a 10-character JSON string ("12345678" plus quotes).
+		const cache = new MemoryCache(100, 25);
+		await cache.set("a", "aaaaaaaa", 1000);
+		await cache.set("b", "bbbbbbbb", 1000);
+		await cache.set("c", "cccccccc", 1000);
+		expect(await cache.get("a")).toBeUndefined();
+		expect(await cache.get("b")).toBe("bbbbbbbb");
+		expect(await cache.get("c")).toBe("cccccccc");
+		// Rewriting and deleting give their characters back.
+		await cache.set("b", "b", 1000);
+		await cache.delete("c");
+		await cache.set("d", "dddddddd", 1000);
+		await cache.set("e", "eeeeeeee", 1000);
+		expect(await cache.get("b")).toBe("b");
+		expect(await cache.get("d")).toBe("dddddddd");
+	});
+
+	it("does not keep a single answer over the per-entry cap", async () => {
+		const cache = new MemoryCache(100, 1000, 10);
+		await cache.set("big", "x".repeat(20), 1000);
+		await cache.set("small", "ok", 1000);
+		expect(await cache.get("big")).toBeUndefined();
+		expect(await cache.get("small")).toBe("ok");
+	});
 });
 
 describe("RedisCache", () => {

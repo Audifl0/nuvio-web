@@ -18,16 +18,29 @@ export interface Cache {
 
 /** Past this many entries the oldest written goes first. */
 const MEMORY_MAX_ENTRIES = 5000;
+/**
+ * And past this much JSON in total (characters, so 64 to 128 MB in memory):
+ * an addon anyone can install answers whatever size it likes, and the count
+ * alone would let 5000 large answers fill the container.
+ */
+const MEMORY_MAX_CHARS = 64 * 1024 * 1024;
+/** A single answer bigger than this is not kept: it is refetched instead. */
+const MEMORY_MAX_ENTRY_CHARS = 2 * 1024 * 1024;
 
 export class MemoryCache implements Cache {
 	readonly #entries = new Map<string, { json: string; expiresAt: number }>();
+	#chars = 0;
 
-	constructor(private readonly maxEntries = MEMORY_MAX_ENTRIES) {}
+	constructor(
+		private readonly maxEntries = MEMORY_MAX_ENTRIES,
+		private readonly maxChars = MEMORY_MAX_CHARS,
+		private readonly maxEntryChars = MEMORY_MAX_ENTRY_CHARS,
+	) {}
 
 	get<T>(key: string): Promise<T | undefined> {
 		const entry = this.#entries.get(key);
 		if (entry && entry.expiresAt <= Date.now()) {
-			this.#entries.delete(key);
+			this.#remove(key);
 		} else if (entry) {
 			return Promise.resolve(JSON.parse(entry.json) as T);
 		}
@@ -35,22 +48,35 @@ export class MemoryCache implements Cache {
 	}
 
 	set(key: string, value: unknown, ttlMs: number): Promise<void> {
-		this.#entries.delete(key);
-		this.#entries.set(key, {
-			json: JSON.stringify(value),
-			expiresAt: Date.now() + ttlMs,
-		});
+		this.#remove(key);
+		const json = JSON.stringify(value);
+		if (json === undefined || json.length > this.maxEntryChars) {
+			return Promise.resolve();
+		}
+		this.#entries.set(key, { json, expiresAt: Date.now() + ttlMs });
+		this.#chars += json.length;
 		for (const oldest of this.#entries.keys()) {
-			if (this.#entries.size <= this.maxEntries) {
+			if (
+				this.#entries.size <= this.maxEntries &&
+				this.#chars <= this.maxChars
+			) {
 				break;
 			}
-			this.#entries.delete(oldest);
+			this.#remove(oldest);
 		}
 		return Promise.resolve();
 	}
 
+	#remove(key: string): void {
+		const entry = this.#entries.get(key);
+		if (entry) {
+			this.#chars -= entry.json.length;
+			this.#entries.delete(key);
+		}
+	}
+
 	delete(key: string): Promise<void> {
-		this.#entries.delete(key);
+		this.#remove(key);
 		return Promise.resolve();
 	}
 }
