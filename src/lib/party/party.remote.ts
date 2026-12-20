@@ -71,6 +71,12 @@ export const partyControl = command(
 	}),
 	({ token, playing, position }) => {
 		const { locals } = getRequestEvent();
+		const parties = locals.services.get(PARTIES);
+		// Only a live party's token gets a counter: otherwise every made-up
+		// token would add one, an unbounded map for anyone without an account.
+		if (!parties.exists(token)) {
+			error(404, m.party_error_not_found());
+		}
 		if (
 			!locals.services
 				.get(RATE_LIMITER)
@@ -78,9 +84,10 @@ export const partyControl = command(
 		) {
 			error(429, m.party_error_too_fast());
 		}
-		const allowed = locals.services
-			.get(PARTIES)
-			.control(token, locals.session?.accountKey, { playing, position });
+		const allowed = parties.control(token, locals.session?.accountKey, {
+			playing,
+			position,
+		});
 		if (!allowed) {
 			error(403, m.party_error_not_allowed());
 		}

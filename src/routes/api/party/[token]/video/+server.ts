@@ -2,8 +2,10 @@ import { error } from "@sveltejs/kit";
 import { m } from "#lib/i18n/index.js";
 import { PARTIES } from "#lib/party/tokens.js";
 import { isNavigation, relayMedia } from "#lib/server/media-relay.js";
-import { LOGGER } from "#lib/services/index.js";
+import { LOGGER, RATE_LIMITER } from "#lib/services/index.js";
 import type { RequestHandler } from "./$types";
+
+const RELAYS_PER_MINUTE = 1200;
 
 /**
  * What the host is playing, relayed to the party's guests, so the host's
@@ -18,6 +20,15 @@ export const GET: RequestHandler = async ({ locals, params, request }) => {
 	}
 	if (isNavigation(request)) {
 		error(403, m.party_error_navigation());
+	}
+	// Range requests from up to MAX_VIEWERS players: generous, but a cap on
+	// how hard one link can make this server pull from the host's source.
+	if (
+		!locals.services
+			.get(RATE_LIMITER)
+			.attempt(`party-video:${params.token}`, RELAYS_PER_MINUTE, 60_000)
+	) {
+		error(429, m.party_error_too_fast());
 	}
 	return await relayMedia({
 		target: stream.url,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RateLimiter } from "./rate-limit.service.ts";
+import { MAX_WINDOWS, RateLimiter } from "./rate-limit.service.ts";
 
 describe("RateLimiter", () => {
 	it("allows up to the limit, then refuses until the window ends", () => {
@@ -20,5 +20,15 @@ describe("RateLimiter", () => {
 		expect(limiter.attempt("a", 1, 1000)).toBe(true);
 		expect(limiter.attempt("a", 1, 1000)).toBe(false);
 		expect(limiter.attempt("b", 1, 1000)).toBe(true);
+	});
+
+	it("keeps at most MAX_WINDOWS live windows, dropping the oldest", () => {
+		const limiter = new RateLimiter(() => 0);
+		for (let key = 0; key <= MAX_WINDOWS; key++) {
+			limiter.attempt(`k${key}`, 1, 1000);
+		}
+		// k0 was dropped, so it starts a fresh window; the newest is still counted.
+		expect(limiter.attempt("k0", 1, 1000)).toBe(true);
+		expect(limiter.attempt(`k${MAX_WINDOWS}`, 1, 1000)).toBe(false);
 	});
 });

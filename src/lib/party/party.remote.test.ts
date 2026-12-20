@@ -184,6 +184,18 @@ describe("partyControl", () => {
 		});
 	});
 
+	it("is a 404 for a token that names no party, without counting it", async () => {
+		const before = new RateLimiter();
+		state.limiter = before;
+		const play = { token: "x".repeat(24), playing: true, position: 1 };
+		expect(await status(() => control(play))).toBe(404);
+		// A made-up token never got a window: the real one still has its full budget.
+		const token = startAsHost();
+		for (let index = 0; index < 120; index++) {
+			expect(await status(() => control({ ...play, token }))).toBe(200);
+		}
+	});
+
 	it("is rate-limited per party", async () => {
 		const token = startAsHost();
 		const play = { token, playing: true, position: 1 };

@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WatchParties } from "#lib/party/parties.js";
 import type { PartySource } from "#lib/party/party-schema.js";
 import { PARTIES } from "#lib/party/tokens.js";
-import { LOGGER } from "#lib/services/index.js";
+import { LOGGER, RATE_LIMITER } from "#lib/services/index.js";
+import { RateLimiter } from "#lib/services/rate-limit.service.js";
 import { GET } from "./+server.ts";
 
 // The relay connects through `pinnedFetch`; swap its transport so no test
@@ -36,6 +37,7 @@ const source: PartySource = {
 };
 
 let parties: WatchParties;
+let limiter: RateLimiter;
 
 function call(token: string, headers: Record<string, string> = {}) {
 	const url = new URL(
@@ -54,7 +56,9 @@ function call(token: string, headers: Record<string, string> = {}) {
 							? parties
 							: wanted === LOGGER
 								? { warn: vi.fn() }
-								: null,
+								: wanted === RATE_LIMITER
+									? limiter
+									: null,
 				},
 			},
 		} as unknown as Parameters<typeof GET>[0]),
@@ -72,6 +76,7 @@ async function status(promise: Promise<unknown>): Promise<number> {
 
 beforeEach(() => {
 	parties = new WatchParties();
+	limiter = new RateLimiter();
 });
 
 describe("GET /api/party/[token]/video", () => {

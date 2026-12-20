@@ -29,6 +29,28 @@ interface Party {
 	hostLeftAt: number | null;
 }
 
+/**
+ * Headers a host may not have the server send for them. The relay fetches on
+ * the host's say-so for guests who have no account: credentials and client
+ * identity headers would make it a way to call other services as this server,
+ * or to pose as another client.
+ */
+const HOST_REFUSED_HEADER =
+	/^(authorization|cookie|forwarded|x-real-ip|true-client-ip|cf-connecting-ip|x-forwarded-.*|x-client-ip|x-original-.*|x-rewrite-url)$/;
+
+export function partyHeaders(
+	value: unknown,
+): Record<string, string> | undefined {
+	const headers = safeRequestHeaders(value);
+	if (!headers) {
+		return undefined;
+	}
+	const kept = Object.entries(headers).filter(
+		([name]) => !HOST_REFUSED_HEADER.test(name),
+	);
+	return kept.length > 0 ? Object.fromEntries(kept) : undefined;
+}
+
 function newToken(): string {
 	const bytes = crypto.getRandomValues(new Uint8Array(18));
 	return Buffer.from(bytes).toString("base64url");
@@ -68,6 +90,11 @@ export class WatchParties {
 	/** The relay's upstream for `token`, or null when there is no such party. */
 	stream(token: string): Party["stream"] | null {
 		return this.#live(token)?.stream ?? null;
+	}
+
+	/** Whether `token` names a party that is still on. */
+	exists(token: string): boolean {
+		return this.#live(token) !== null;
 	}
 
 	snapshot(token: string): PartySnapshot | null {
@@ -161,7 +188,7 @@ export class WatchParties {
 		return {
 			stream: {
 				url: source.url,
-				headers: safeRequestHeaders(source.headers),
+				headers: partyHeaders(source.headers),
 			},
 			title: source.title,
 			subtitles: source.subtitles,

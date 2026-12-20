@@ -3,6 +3,7 @@ import {
 	HOST_AWAY_MS,
 	MAX_AGE_MS,
 	MAX_VIEWERS,
+	partyHeaders,
 	WatchParties,
 } from "./parties.ts";
 import type { PartySource } from "./party-schema.ts";
@@ -255,5 +256,27 @@ describe("viewerChanges", () => {
 			joined: [],
 			left: [],
 		});
+	});
+});
+
+describe("partyHeaders", () => {
+	it("drops credentials and client-identity headers a host could relay", () => {
+		expect(
+			partyHeaders({
+				Referer: "https://addon.example",
+				"User-Agent": "Player/1",
+				Authorization: "Bearer secret",
+				Cookie: "a=b",
+				"X-Forwarded-For": "1.2.3.4",
+				"X-Real-IP": "1.2.3.4",
+				Forwarded: "for=1.2.3.4",
+				"CF-Connecting-IP": "1.2.3.4",
+			}),
+		).toEqual({ referer: "https://addon.example", "user-agent": "Player/1" });
+	});
+
+	it("is undefined when nothing survives", () => {
+		expect(partyHeaders({ cookie: "a=b" })).toBeUndefined();
+		expect(partyHeaders(null)).toBeUndefined();
 	});
 });
