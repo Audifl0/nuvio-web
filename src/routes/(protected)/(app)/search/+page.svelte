@@ -376,7 +376,7 @@
   {:else if resultsLoading || !results}
     <MediaGrid items={[]} loading />
   {:else if results.metas.length === 0}
-    <div class="flex flex-col gap-8">
+    <div class="flex flex-col gap-5 md:gap-8">
       <p class="text-sm text-muted-foreground">
         {m.search_no_results({ term })}
       </p>

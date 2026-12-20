@@ -255,6 +255,9 @@
             "fixed z-50 text-foreground transition-[top,left,right,border-radius,background-color,box-shadow] duration-300",
             headerDark && "dark",
             immersive && "hidden",
+            // Phones get no header: the tab bar covers navigation and the
+            // Profile tab the settings.
+            "max-md:hidden",
             // Scrolled, it lifts into a floating glass bar (the player's
             // treatment); the inner padding shrinks by the same inset so the
             // logo and nav don't move.

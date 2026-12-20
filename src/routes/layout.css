@@ -413,7 +413,12 @@
 		/* The app shell's top padding : the fixed header plus the notch / status
 		   bar (`viewport-fit=cover`). Full-bleed heroes pull back up by the same
 		   amount, so the two can't drift apart. */
-		--shell-top: calc(5rem + env(safe-area-inset-top));
+		/* Phones have no header (the tab bar's Profile tab reaches the
+		   settings), so only the notch and a little air remain. */
+		--shell-top: calc(1rem + env(safe-area-inset-top));
+		@media (width >= 48rem) {
+			--shell-top: calc(5rem + env(safe-area-inset-top));
+		}
 		/* What the mobile tab bar covers, home indicator included. */
 		--tab-bar: calc(4rem + env(safe-area-inset-bottom));
 		/* Toasts clear the tab bar wherever it shows (below `md`), which is

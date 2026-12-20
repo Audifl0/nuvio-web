@@ -466,7 +466,7 @@
 	const rowTitles = $derived(catalogTitles(headers));
 </script>
 
-<div class="flex flex-col gap-12">
+<div class="flex flex-col gap-5 md:gap-12">
   <!-- Stable page heading : the hero title rotates, so a screen reader must not
 	     hear a changing movie name as the `h1`. -->
   <h1 class="sr-only">{m.nav_home()}</h1>
@@ -626,7 +626,7 @@
     </h2>
   {/if}
 
-  <div class="relative flex flex-col gap-12">
+  <div class="relative flex flex-col gap-5 md:gap-12">
 
     {#if resume.length > 0}
       <section class="flex flex-col gap-3">
