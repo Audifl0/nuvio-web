@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { WatchParties } from "#lib/party/parties.js";
 import type { PartySource } from "#lib/party/party-schema.js";
 import { PARTIES } from "#lib/party/tokens.js";
+import { UPSTREAM_HEADERS_TIMEOUT_MS } from "#lib/server/media-relay.js";
 import { LOGGER, RATE_LIMITER } from "#lib/services/index.js";
 import { RateLimiter } from "#lib/services/rate-limit.service.js";
 import { GET } from "./+server.ts";
@@ -108,6 +109,24 @@ describe("GET /api/party/[token]/video", () => {
 			referer: "https://addon.example",
 			range: "bytes=0-4",
 		});
+	});
+
+	it("gives up with a 502 when the source never starts answering", async () => {
+		vi.useFakeTimers();
+		try {
+			const token = parties.start("host", source);
+			transport.current = ((_target: unknown, init?: RequestInit) =>
+				new Promise((_resolve, reject) => {
+					init?.signal?.addEventListener("abort", () =>
+						reject(init.signal?.reason),
+					);
+				})) as unknown as typeof fetch;
+			const pending = status(call(token));
+			await vi.advanceTimersByTimeAsync(UPSTREAM_HEADERS_TIMEOUT_MS + 1);
+			expect(await pending).toBe(502);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("is a 404 once the party is over, and for a made-up token", async () => {

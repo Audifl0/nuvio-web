@@ -55,6 +55,9 @@ function mediaType(value: string | null): string {
 		: "application/octet-stream";
 }
 
+/** How long a source may take to start answering before the relay gives up. */
+export const UPSTREAM_HEADERS_TIMEOUT_MS = 20_000;
+
 export async function relayMedia(options: {
 	target: string;
 	request: Request;
@@ -70,12 +73,26 @@ export async function relayMedia(options: {
 		headers.range = range;
 	}
 
+	// A source that never answers would hold the viewer's request (and a
+	// connection here) open indefinitely. The limit covers the wait for the
+	// headers only: once the body flows, the viewer's own request decides.
+	const headersDeadline = new AbortController();
+	const timer = setTimeout(
+		() => headersDeadline.abort(new Error("Upstream did not answer in time")),
+		UPSTREAM_HEADERS_TIMEOUT_MS,
+	);
 	let upstream: Response;
 	try {
 		upstream = await safeFetch(
 			options.target,
 			pinnedFetch,
-			{ headers, signal: options.request.signal },
+			{
+				headers,
+				signal: AbortSignal.any([
+					options.request.signal,
+					headersDeadline.signal,
+				]),
+			},
 			{ allowHttp: true },
 		);
 	} catch (cause) {
@@ -84,6 +101,8 @@ export async function relayMedia(options: {
 			error: cause instanceof Error ? cause.message : String(cause),
 		});
 		error(502, options.refused);
+	} finally {
+		clearTimeout(timer);
 	}
 
 	const out = new Headers({

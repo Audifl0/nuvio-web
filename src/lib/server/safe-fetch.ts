@@ -309,8 +309,10 @@ export async function safeFetch(
 			return response;
 		}
 		const next = new URL(location, target);
-		// Credentials stay with the host they were meant for, as a browser does.
-		if (next.hostname !== new URL(target).hostname) {
+		// Credentials stay with the origin they were meant for, as a browser
+		// does: not another host, and not the same host on another port or
+		// over plain http.
+		if (next.origin !== new URL(target).origin) {
 			const headers = new Headers(request.headers);
 			for (const name of CREDENTIAL_HEADERS) {
 				headers.delete(name);
