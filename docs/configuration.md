@@ -81,7 +81,7 @@ The admin page is opt-in and off unless you name at least one administrator.
 | `NUVIO_ADMIN_EMAILS`          | _empty_ | Addresses allowed to reach `/admin`, comma or whitespace separated                                        |
 | `NUVIO_DATA_DIR`              | `data`  | Where the SQLite database lives (`/app/data` in the image)                                                |
 | `NUVIO_ALLOW_CUSTOM_BACKENDS` | _unset_ | `true` turns **Allow custom backends** on from the first boot; the admin page's own choice wins once made |
-| `NUVIO_ALLOWLIST_TOKEN`       | _unset_ | Bearer token (32+ characters) for `POST /api/allowlist`; unset, that endpoint 404s                         |
+| `NUVIO_ALLOWLIST_TOKEN`       | _unset_ | Bearer token (32+ characters) for `POST /api/allowlist`; unset, that endpoint 404s                        |
 
 Unset `NUVIO_ADMIN_EMAILS` means the admin page 404s for everybody. Addresses on
 this list can always sign in, even while the instance is locked, so a bad

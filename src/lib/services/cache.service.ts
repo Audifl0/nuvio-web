@@ -49,7 +49,8 @@ export class MemoryCache implements Cache {
 
 	set(key: string, value: unknown, ttlMs: number): Promise<void> {
 		this.#remove(key);
-		const json = JSON.stringify(value);
+		// `undefined` (or a function) stringifies to undefined, whatever the type says.
+		const json: string | undefined = JSON.stringify(value);
 		if (json === undefined || json.length > this.maxEntryChars) {
 			return Promise.resolve();
 		}
