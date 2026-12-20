@@ -152,12 +152,18 @@ export function pullHomeLayout(
 				if (isCustomized(own)) {
 					return { value: own, keep: true };
 				}
-				// Nothing arranged here: the layout the Nuvio apps share.
+				// Nothing arranged here: the layout the Nuvio apps share. A failed
+				// read is not kept, or Home would stay on the default order for the
+				// whole cache lifetime after one hiccup.
+				let sharedFailed = false;
 				const shared = await nuvio.homeCatalog
 					.pull({ p_profile_id: profileId, p_platform: SHARED_PLATFORM })
 					.then((found) => sharedHomeLayout(found[0]?.settings_json))
-					.catch(() => null);
-				return { value: shared ?? own, keep: true };
+					.catch(() => {
+						sharedFailed = true;
+						return null;
+					});
+				return { value: shared ?? own, keep: !sharedFailed };
 			} catch {
 				return { value: EMPTY_HOME_LAYOUT, keep: false };
 			}

@@ -182,6 +182,19 @@ describe("pullHomeLayout", () => {
 		expect(empty.pull).toHaveBeenCalledTimes(4);
 	});
 
+	it("does not keep a layout read while the shared one failed", async () => {
+		const pull = vi.fn((params: { p_platform: string }) =>
+			params.p_platform === "home_catalog_shared"
+				? Promise.reject(new Error("down"))
+				: Promise.resolve([]),
+		);
+		const nuvio = { homeCatalog: { pull } } as unknown as NuvioClient;
+		const cache = new MemoryCache();
+		await pullHomeLayout(nuvio, cache, "u", 1);
+		await pullHomeLayout(nuvio, cache, "u", 1);
+		expect(pull).toHaveBeenCalledTimes(4);
+	});
+
 	it("falls back to the layout the Nuvio apps share", async () => {
 		const pull = vi.fn((params: { p_platform: string }) =>
 			Promise.resolve(
