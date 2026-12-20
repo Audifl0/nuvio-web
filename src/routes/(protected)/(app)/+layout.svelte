@@ -72,13 +72,13 @@
 			onReselect: () => window.dispatchEvent(new Event(SEARCH_FOCUS_EVENT)),
 		},
 		nav[2],
-		nav[3],
 		{
 			href: resolve("account"),
 			label: m.nav_profile(),
 			profile: data.profile,
 			also: [
 				resolve("settings"),
+				resolve("calendar"),
 				resolve("addons"),
 				resolve("collections"),
 				resolve("downloads"),

@@ -32,6 +32,7 @@
 		notice = null,
 		showPoster = false,
 		headingLevel = 1,
+		centered = false,
 		actions,
 		overlay,
 	}: {
@@ -55,6 +56,9 @@
 		/** Heading level for the title. Home demotes it to 2 (a stable `sr-only`
 		 *  "Home" `h1` owns the page heading there). */
 		headingLevel?: 1 | 2;
+		/** On a phone: centred title and meta, no eyebrow or synopsis, a
+		 *  shorter hero (the home spotlight, like the Nuvio app). */
+		centered?: boolean;
 		actions?: Snippet;
 		/** Rendered inside the hero `<section>` : e.g. carousel dots. */
 		overlay?: Snippet;
@@ -189,7 +193,7 @@
     </div>
 
     <div
-      class="mx-auto flex items-end gap-8 px-6 pt-32 pb-12 max-md:min-h-[88svh] lg:min-h-[72vh] lg:pb-14"
+      class={`mx-auto flex items-end gap-8 px-6 pt-32 pb-12 lg:min-h-[72vh] lg:pb-14 ${centered ? "max-md:min-h-[68svh] max-md:justify-center max-md:pb-14" : "max-md:min-h-[88svh]"}`}
       style={parallax ? `opacity: ${Math.max(0, 1 - parallax / 600)}` : undefined}
     >
       {#if showPoster && poster}
@@ -204,10 +208,12 @@
         </div>
       {/if}
 
-      <div class="flex max-w-2xl flex-col gap-4">
+      <div
+        class={`flex max-w-2xl flex-col gap-4 ${centered ? "max-md:w-full max-md:items-center max-md:gap-3 max-md:text-center" : ""}`}
+      >
         {#if eyebrow}
           <span
-            class="text-xs font-semibold tracking-[0.22em] text-primary uppercase"
+            class={`text-xs font-semibold tracking-[0.22em] text-primary uppercase ${centered ? "max-md:hidden" : ""}`}
           >
             {eyebrow}
           </span>
@@ -218,7 +224,7 @@
             src={logo}
             alt={title}
             onerror={() => (logoBroken = true)}
-            class="max-h-24 max-w-xs self-start object-contain object-left drop-shadow-lg lg:max-h-36 lg:max-w-md"
+            class={`max-h-24 max-w-xs self-start object-contain object-left drop-shadow-lg lg:max-h-36 lg:max-w-md ${centered ? "max-md:self-center max-md:object-center" : ""}`}
           />
           <svelte:element this={headingTag} class="sr-only"
             >{title}</svelte:element
@@ -234,7 +240,7 @@
 
         {#if flag || network || rating || year || runtime || genres.length > 0}
           <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-foreground/70"
+            class={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-foreground/70 ${centered ? "max-md:justify-center" : ""}`}
           >
             {#if flag}
               <span
@@ -270,14 +276,16 @@
 
         {#if description}
           <p
-            class="line-clamp-3 max-w-xl text-sm leading-relaxed text-foreground/80 lg:text-base"
+            class={`line-clamp-3 max-w-xl text-sm leading-relaxed text-foreground/80 lg:text-base ${centered ? "max-md:hidden" : ""}`}
           >
             {description}
           </p>
         {/if}
 
         {#if actions}
-          <div class="mt-2 flex w-full max-w-md flex-wrap gap-2">
+          <div
+            class={`mt-2 flex w-full max-w-md flex-wrap gap-2 ${centered ? "max-md:justify-center" : ""}`}
+          >
             {@render actions()}
           </div>
         {/if}

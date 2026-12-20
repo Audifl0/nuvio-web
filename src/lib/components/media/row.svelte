@@ -25,17 +25,18 @@
 
 {#if items.length > 0}
 	<section class="group/row flex flex-col gap-3">
-		<div class="flex items-baseline justify-between gap-4">
+		<div class="flex items-baseline justify-between gap-4 max-md:items-center">
 			<h2 class={titleHidden ? "sr-only" : "text-xl font-semibold tracking-tight"}>
 				{title}
 			</h2>
 			{#if href}
 				<a
 					{href}
-					class="flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+					aria-label={m.media_see_all()}
+					class="flex shrink-0 items-center gap-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground max-md:size-9 max-md:justify-center max-md:rounded-full max-md:bg-foreground/10 max-md:text-foreground"
 				>
-					{m.media_see_all()}
-					<ChevronRightIcon class="size-4" />
+					<span class="max-md:hidden">{m.media_see_all()}</span>
+					<ChevronRightIcon class="size-4 max-md:size-5" />
 				</a>
 			{/if}
 		</div>

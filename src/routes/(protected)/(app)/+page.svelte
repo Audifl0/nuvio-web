@@ -509,14 +509,24 @@
             rating={spotlightRating}
             year={spotlight.releaseInfo}
             genres={spotlight.genres ?? []}
+            centered
           >
             {#snippet actions()}
-              <Button size="lg" class={heroPrimary} href={spotlightHref}>
+              <!-- A phone gets the Nuvio app's single pill; the details page
+                   holds play and library. -->
+              <Button
+                size="lg"
+                class="h-11 rounded-full bg-white px-7 text-base text-black hover:bg-white/90 md:hidden"
+                href={spotlightHref}
+              >
+                {m.media_view_details()}
+              </Button>
+              <Button size="lg" class={`${heroPrimary} max-md:hidden`} href={spotlightHref}>
                 <PlayIcon data-icon="inline-start" class="fill-current" /> {m.home_watch_now()}
               </Button>
               <Button
                 size="lg"
-                class={`group ${heroSecondary}`}
+                class={`group ${heroSecondary} max-md:hidden`}
                 variant="outline"
                 onclick={toggleSpotlightLibrary}
               >
@@ -542,7 +552,7 @@
                   {m.library_add()}
                 {/if}
               </Button>
-              <Button size="lg" variant="outline" class={heroSecondary} href={spotlightHref}>
+              <Button size="lg" variant="outline" class={`${heroSecondary} max-md:hidden`} href={spotlightHref}>
                 <InfoIcon data-icon="inline-start" />
                 {m.home_more_info()}
               </Button>
@@ -550,7 +560,9 @@
 
             {#snippet overlay()}
               {#if spotlights.length > 1}
-                <div class="absolute right-6 bottom-6 flex items-center gap-3">
+                <div
+                  class="absolute right-6 bottom-6 flex items-center gap-3 max-md:inset-x-0 max-md:bottom-5 max-md:justify-center"
+                >
                   <div class="flex gap-1.5">
                     {#each spotlights as item, index (item.id)}
                       <button
@@ -603,7 +615,7 @@
         class="absolute inset-0 -z-10 bg-linear-to-br from-muted/60 to-background"
       ></div>
       <div
-        class="mx-auto flex items-end gap-8 px-6 pt-32 pb-12 max-md:min-h-[88svh] lg:min-h-[72vh] lg:pb-14"
+        class="mx-auto flex items-end gap-8 px-6 pt-32 pb-12 max-md:min-h-[68svh] lg:min-h-[72vh] lg:pb-14"
       >
         <div class="hidden w-52 shrink-0 lg:block">
           <div class="skeleton aspect-2/3 w-full rounded-2xl"></div>

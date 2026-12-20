@@ -72,17 +72,19 @@ test("calendar: the month view pages through months and picks a day", async ({
 	expect(errors, "runtime errors").toEqual([]);
 });
 
-test("calendar: the phone tab bar has a Calendar tab", async ({ page }) => {
+test("calendar: on a phone it sits under the Profile tab", async ({ page }) => {
 	const errors = collectRuntimeErrors(page);
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/");
 	await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
 	const tabs = page.getByRole("navigation", { name: "Main" });
-	await tabs.getByRole("link", { name: "Calendar" }).click();
+	await expect(tabs.getByRole("link")).toHaveCount(4);
+	await tabs.getByRole("link", { name: /Profile/ }).click();
+	await page.getByRole("link", { name: /^Calendar/ }).click();
 
 	await expect(page).toHaveURL(/\/calendar$/);
-	await expect(tabs.getByRole("link", { name: "Calendar" })).toHaveAttribute(
+	await expect(tabs.getByRole("link", { name: /Profile/ })).toHaveAttribute(
 		"aria-current",
 		"page",
 	);
