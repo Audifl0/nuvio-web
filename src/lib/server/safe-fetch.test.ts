@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { Readable } from "node:stream";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 // Literal addresses never reach the resolver; these tests drive the hostname
 // path, where what DNS answers is the whole question.
@@ -86,7 +86,35 @@ describe("safeFetch", () => {
 		}
 	});
 
-	it("allows the LAN: private, CGNAT and unique-local literals", async () => {
+	const LAN = [
+		"10.0.0.5",
+		"172.16.0.1",
+		"172.19.0.1",
+		"192.168.1.1",
+		"100.64.0.1",
+		"[fc00::1]",
+		"[fd12::1]",
+		"[::ffff:192.168.0.1]",
+		"[64:ff9b::10.0.0.1]",
+	];
+
+	it("refuses the LAN by default: private, CGNAT and unique-local literals", async () => {
+		for (const host of LAN) {
+			await expect(safeFetch(`https://${host}/x`, okFetch())).rejects.toThrow();
+		}
+	});
+
+	it("refuses 6to4 and Teredo addresses, which can carry an internal IPv4", async () => {
+		for (const host of ["[2002:c0a8:101::1]", "[2001:0:4136:e378::1]"]) {
+			await expect(safeFetch(`https://${host}/x`, okFetch())).rejects.toThrow();
+		}
+	});
+
+	it("allows the LAN with NUVIO_ALLOW_LAN_ADDONS: private, CGNAT and unique-local literals", async () => {
+		vi.stubEnv("NUVIO_ALLOW_LAN_ADDONS", "1");
+		onTestFinished(() => {
+			vi.unstubAllEnvs();
+		});
 		for (const host of [
 			"10.0.0.5",
 			"172.16.0.1",
@@ -406,7 +434,21 @@ describe("pinnedFetch", () => {
 		expect(head.headers.get("content-length")).toBe("5");
 	});
 
-	it("connects a name that resolves to a LAN address", async () => {
+	it("refuses a name that resolves to a LAN address by default", async () => {
+		dns.lookup.mockResolvedValue([{ address: "192.168.0.2", family: 4 }]);
+		await expect(
+			safeFetch(
+				"https://192-168-0-2.local-ip.medicmobile.org:7070/manifest.json",
+				pinnedFetch,
+			),
+		).rejects.toThrow();
+	});
+
+	it("connects a name that resolves to a LAN address with NUVIO_ALLOW_LAN_ADDONS", async () => {
+		vi.stubEnv("NUVIO_ALLOW_LAN_ADDONS", "1");
+		onTestFinished(() => {
+			vi.unstubAllEnvs();
+		});
 		dns.lookup.mockResolvedValue([{ address: "192.168.0.2", family: 4 }]);
 		const socket = serve(200, {}, "ok");
 		const response = await safeFetch(

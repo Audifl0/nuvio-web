@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises";
 import http, { type IncomingMessage } from "node:http";
 import https from "node:https";
 import { isIP, type LookupFunction } from "node:net";
+import process from "node:process";
 import { Readable } from "node:stream";
 
 // Ceiling on one name resolution, whatever the caller's own signal says: a
@@ -21,11 +22,27 @@ function inRange(value: number, base: string, bits: number): boolean {
 	return (value & mask) >>> 0 === (ipv4ToInt(base) & mask) >>> 0;
 }
 
-// LAN ranges (RFC 1918, CGNAT, IPv6 unique-local) pass: self-hosted addons live
-// there. Loopback (the server itself) and link-local (cloud metadata) never do.
+// LAN ranges (RFC 1918, CGNAT, IPv6 unique-local) are refused too unless
+// `NUVIO_ALLOW_LAN_ADDONS` is set: from a server, they reach the Docker network,
+// the host and its neighbours, and the relay endpoints stream the answer back to
+// any signed-in user. Set it only for an instance whose users are all trusted
+// and that needs self-hosted addons on the LAN. Loopback (the server itself) and
+// link-local (cloud metadata) are refused either way.
+const allowLan = () => Boolean(process.env.NUVIO_ALLOW_LAN_ADDONS);
+
+function isLanIpv4(value: number): boolean {
+	return (
+		inRange(value, "10.0.0.0", 8) ||
+		inRange(value, "172.16.0.0", 12) ||
+		inRange(value, "192.168.0.0", 16) ||
+		inRange(value, "100.64.0.0", 10)
+	);
+}
+
 function isBlockedIpv4(ip: string): boolean {
 	const value = ipv4ToInt(ip);
 	return (
+		(!allowLan() && isLanIpv4(value)) ||
 		inRange(value, "0.0.0.0", 8) ||
 		inRange(value, "127.0.0.0", 8) ||
 		inRange(value, "169.254.0.0", 16) ||
@@ -81,7 +98,12 @@ function isBlockedIpv6(ip: string): boolean {
 		);
 	}
 	const first = groups[0];
+	// 6to4 (`2002::/16`) and Teredo (`2001:0::/32`) can carry an internal IPv4.
+	if (first === 0x20_02 || (first === 0x20_01 && groups[1] === 0)) {
+		return true;
+	}
 	return (
+		(!allowLan() && (first & 0xfe_00) === 0xfc_00) ||
 		(first & 0xff_c0) === 0xfe_80 ||
 		(first & 0xff_c0) === 0xfe_c0 ||
 		(first & 0xff_00) === 0xff_00
