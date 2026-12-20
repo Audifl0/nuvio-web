@@ -30,10 +30,15 @@ export class SecretBox {
 	// Throws on a wrong key, a wrong context, or any tampering.
 	open(context: string, value: string): string {
 		const raw = Buffer.from(value, "base64url");
+		if (raw.length < IV_BYTES + TAG_BYTES) {
+			throw new Error("Sealed value too short");
+		}
+		// The tag length is fixed: otherwise a truncated tag would be accepted.
 		const decipher = createDecipheriv(
 			"aes-256-gcm",
 			this.#key,
 			raw.subarray(0, IV_BYTES),
+			{ authTagLength: TAG_BYTES },
 		);
 		decipher.setAAD(Buffer.from(context));
 		decipher.setAuthTag(raw.subarray(IV_BYTES, IV_BYTES + TAG_BYTES));

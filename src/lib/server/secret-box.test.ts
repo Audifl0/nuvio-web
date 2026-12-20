@@ -21,4 +21,13 @@ describe("SecretBox", () => {
 			new SecretBox("other", "purpose v1").open("a", sealed),
 		).toThrow();
 	});
+
+	it("refuses a truncated tag or a value too short to hold one", () => {
+		const box = new SecretBox("secret", "purpose v1");
+		const raw = Buffer.from(box.seal("a", "value"), "base64url");
+		// IV (12) + a 4-byte tag, no body: a short tag must not authenticate.
+		const short = Buffer.concat([raw.subarray(0, 12), raw.subarray(12, 16)]);
+		expect(() => box.open("a", short.toString("base64url"))).toThrow();
+		expect(() => box.open("a", "")).toThrow();
+	});
 });
