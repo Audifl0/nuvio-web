@@ -47,6 +47,7 @@
 		{ value: "violet", label: m.settings_accent_violet() },
 		{ value: "green", label: m.settings_accent_green() },
 		{ value: "rose", label: m.settings_accent_rose() },
+		{ value: "red", label: m.settings_accent_red() },
 		{ value: "amber", label: m.settings_accent_amber() },
 		{ value: "cyan", label: m.settings_accent_cyan() },
 		{ value: "neutral", label: m.settings_accent_neutral() },

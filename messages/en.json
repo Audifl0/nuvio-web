@@ -899,6 +899,7 @@
 	"settings_accent_green": "green",
 	"settings_accent_neutral": "neutral",
 	"settings_accent_rose": "rose",
+	"settings_accent_red": "red",
 	"settings_accent_violet": "violet",
 	"settings_addons_add": "Add addon",
 	"settings_addons_added": "Added {name}.",

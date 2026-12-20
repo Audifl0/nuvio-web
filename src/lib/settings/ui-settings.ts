@@ -8,6 +8,7 @@ export const ACCENTS = [
 	"violet",
 	"green",
 	"rose",
+	"red",
 	"amber",
 	"cyan",
 	"neutral",
