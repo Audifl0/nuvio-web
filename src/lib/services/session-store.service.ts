@@ -182,6 +182,16 @@ export class SessionStore implements NuvioTokenSource {
 		this.#db()?.run("DELETE FROM sessions WHERE id = ?", [id]);
 	}
 
+	/** Whether the account is still signed in somewhere here (a live session). */
+	hasLiveSession(accountKey: string): boolean {
+		const row = this.#db()
+			?.query<{ ok: number }, [string, number]>(
+				"SELECT 1 AS ok FROM sessions WHERE user_id = ? AND last_seen_at >= ? LIMIT 1",
+			)
+			.get(accountKey, nowInSeconds() - SESSION_IDLE_SECONDS);
+		return Boolean(row);
+	}
+
 	deleteAllForUser(accountKey: string): void {
 		this.#db()?.run("DELETE FROM sessions WHERE user_id = ?", [accountKey]);
 	}

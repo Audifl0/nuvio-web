@@ -17,8 +17,12 @@ import type { ContentType } from "#lib/sync/types.js";
 
 const PURPOSE = "nuvio-web external return v1";
 const CONTEXT = "external-return";
-/** Long enough for a film and a pause; a stale ticket only ever saves a position. */
-export const RETURN_TTL_MS = 2 * 24 * 3600 * 1000;
+/**
+ * Long enough for a long film and a pause. Short, because the address can
+ * leak (Safari's history, a proxy log) and anyone holding it can move that
+ * one title's position until it expires.
+ */
+export const RETURN_TTL_MS = 12 * 3600 * 1000;
 const MIN_DURATION_MS = 60_000;
 
 export interface ReturnTicket {

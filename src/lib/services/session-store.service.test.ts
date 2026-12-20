@@ -112,9 +112,12 @@ describe("create / get / delete", () => {
 		const other = store.create(auth({ user: { id: "u2" } as never }));
 		store.delete(a);
 		expect(store.get(a)).toBeNull();
+		expect(store.hasLiveSession("u1")).toBe(true);
 		store.deleteAllForUser("u1");
 		expect(store.get(b)).toBeNull();
 		expect(store.get(other)).not.toBeNull();
+		expect(store.hasLiveSession("u1")).toBe(false);
+		expect(store.hasLiveSession("u2")).toBe(true);
 	});
 
 	it("treats a session idle past the limit as gone, and prunes it on the next sign-in", () => {
@@ -151,6 +154,7 @@ describe("create / get / delete", () => {
 		offline.touch("x");
 		offline.delete("x");
 		offline.deleteAllForUser("u1");
+		expect(offline.hasLiveSession("u1")).toBe(false);
 	});
 });
 

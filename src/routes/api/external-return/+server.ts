@@ -1,6 +1,7 @@
 import { m } from "#lib/i18n/index.js";
 import { openTicket, returnedProgress } from "#lib/player/external-return.js";
 import { SESSION_SECRET } from "#lib/services/index.js";
+import { SESSION_STORE } from "#lib/services/session-store.service.js";
 import { localWrites } from "#lib/userdata/merge.js";
 import { NUVIO_SYNC, USER_DATA_STORE } from "#lib/userdata/tokens.js";
 import type { RequestHandler } from "./$types";
@@ -43,7 +44,9 @@ export const GET: RequestHandler = ({ locals, url }) => {
 		url.searchParams.get("r"),
 		Date.now(),
 	);
-	if (!ticket) {
+	// Signed out since (or evicted by the instance lock): the ticket dies with
+	// the account's last session.
+	if (!(ticket && services.get(SESSION_STORE).hasLiveSession(ticket.userId))) {
 		return page(
 			m.external_return_invalid_title(),
 			m.external_return_invalid_body(),
