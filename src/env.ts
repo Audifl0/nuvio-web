@@ -32,6 +32,19 @@ export const variables = defineEnvVars({
 			"Addresses allowed to reach /admin, comma or whitespace separated. Unset means nobody can.",
 		schema: (value: string | undefined) => value ?? defaults.adminEmails,
 	},
+	NUVIO_ALLOWLIST_TOKEN: {
+		description:
+			"Bearer token for POST /api/allowlist, which a trusted signup service calls to add an address to the allowlist (32+ characters). Unset means the endpoint does not exist.",
+		schema: (value: string | undefined) => {
+			const token = value?.trim() ?? "";
+			if (token && token.length < MIN_SESSION_SECRET_LENGTH) {
+				throw new Error(
+					`NUVIO_ALLOWLIST_TOKEN is too short: use at least ${MIN_SESSION_SECRET_LENGTH} characters (openssl rand -hex 32).`,
+				);
+			}
+			return token;
+		},
+	},
 	NUVIO_DATA_DIR: {
 		description:
 			"Directory holding the admin database (sign-in metrics + instance lock).",
